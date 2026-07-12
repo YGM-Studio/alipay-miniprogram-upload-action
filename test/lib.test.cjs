@@ -61,7 +61,6 @@ test('resolveProjectPath validates the Alipay project config', () => {
     fs.rmSync(workspace, { recursive: true, force: true })
   }
 })
-
 test('default metadata uses the package version and GitHub run', () => {
   const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'alipay-ci-test-'))
 
@@ -101,4 +100,3 @@ test('readInputs returns validated action inputs', () => {
     fs.rmSync(workspace, { recursive: true, force: true })
   }
 })
-
