@@ -1,0 +1,67 @@
+name: YGM Alipay Mini Program Upload
+description: Upload a built Alipay Mini Program with the official minidev SDK.
+author: YGM Studio
+
+branding:
+  icon: upload-cloud
+  color: blue
+
+inputs:
+  appid:
+    description: Alipay Mini Program AppID.
+    required: true
+  identity-key:
+    description: Full content of the Alipay development tool identity config.json.
+    required: true
+  project-path:
+    description: Directory containing mini.project.json.
+    required: false
+    default: dist/ali
+  version:
+    description: Semantic version to upload. Defaults to package.json version.
+    required: false
+    default: ""
+  description:
+    description: Version description shown in the Alipay Open Platform.
+    required: false
+    default: ""
+  experience:
+    description: Set the uploaded version as the experience version.
+    required: false
+    default: "true"
+
+outputs:
+  version:
+    description: Uploaded version.
+    value: ${{ steps.upload.outputs.version }}
+  description:
+    description: Uploaded version description.
+    value: ${{ steps.upload.outputs.description }}
+  project-path:
+    description: Absolute path of the uploaded project.
+    value: ${{ steps.upload.outputs.project-path }}
+  experience:
+    description: Whether the version was set as the experience version.
+    value: ${{ steps.upload.outputs.experience }}
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Node.js
+      uses: actions/setup-node@v6
+      with:
+        node-version: 24
+    - name: Install action runtime
+      shell: bash
+      run: npm ci --omit=dev --ignore-scripts --no-audit --no-fund --prefix "$GITHUB_ACTION_PATH"
+    - name: Upload Alipay Mini Program
+      id: upload
+      shell: bash
+      env:
+        INPUT_APPID: ${{ inputs.appid }}
+        INPUT_IDENTITY_KEY: ${{ inputs.identity-key }}
+        INPUT_PROJECT_PATH: ${{ inputs.project-path }}
+        INPUT_VERSION: ${{ inputs.version }}
+        INPUT_DESCRIPTION: ${{ inputs.description }}
+        INPUT_EXPERIENCE: ${{ inputs.experience }}
+      run: node "$GITHUB_ACTION_PATH/src/index.cjs"
